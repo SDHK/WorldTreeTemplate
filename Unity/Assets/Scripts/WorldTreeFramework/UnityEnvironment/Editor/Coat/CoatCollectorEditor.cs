@@ -10,10 +10,10 @@ using WorldTree;
 namespace EditorTool
 {
 	/// <summary>
-	/// 视图元素收集器编辑器：反射 View 字段并重建 prefab 元素映射。
+	/// 视图外套收集器编辑器：反射 View 字段并重建 prefab 元素映射。
 	/// </summary>
-	[CustomEditor(typeof(ViewElementCollector))]
-	public class ViewElementCollectorEditor : Editor
+	[CustomEditor(typeof(CoatCollector))]
+	public class CoatCollectorEditor : Editor
 	{
 		private const BindingFlags FieldFlags = BindingFlags.Public | BindingFlags.Instance;
 
@@ -30,7 +30,7 @@ namespace EditorTool
 			bool viewTypeChanged = DrawViewTypePopup();
 			serializedObject.ApplyModifiedProperties();
 
-			ViewElementCollector collector = (ViewElementCollector)target;
+			CoatCollector collector = (CoatCollector)target;
 
 			if (viewTypeChanged)
 			{
@@ -138,7 +138,7 @@ namespace EditorTool
 			return changed && selected > 0;
 		}
 
-		private static void Rebuild(ViewElementCollector collector)
+		private static void Rebuild(CoatCollector collector)
 		{
 			Type viewType = ResolveViewType(collector);
 			if (viewType == null)
@@ -147,7 +147,7 @@ namespace EditorTool
 				return;
 			}
 
-			List<ViewElementCollector.Entry> entries = new List<ViewElementCollector.Entry>();
+			List<CoatCollector.Entry> entries = new List<CoatCollector.Entry>();
 			FieldInfo[] fields = viewType.GetFields(FieldFlags);
 
 			foreach (FieldInfo field in fields)
@@ -159,7 +159,7 @@ namespace EditorTool
 				if (elementType == null)
 				{
 					Debug.LogWarning($"字段 {viewType.Name}.{field.Name} 没有默认平台组件类型，需要手动挂载。");
-					entries.Add(new ViewElementCollector.Entry { Key = key });
+					entries.Add(new CoatCollector.Entry { Key = key });
 					continue;
 				}
 
@@ -167,7 +167,7 @@ namespace EditorTool
 				if (targetTransform == null)
 				{
 					Debug.LogWarning($"字段 {viewType.Name}.{field.Name} 找不到同名节点，需要手动挂载。");
-					entries.Add(new ViewElementCollector.Entry { Key = key });
+					entries.Add(new CoatCollector.Entry { Key = key });
 					continue;
 				}
 
@@ -175,11 +175,11 @@ namespace EditorTool
 				if (component == null)
 				{
 					Debug.LogWarning($"节点 {key} 找不到组件：{elementType.Name}，需要手动挂载。");
-					entries.Add(new ViewElementCollector.Entry { Key = key });
+					entries.Add(new CoatCollector.Entry { Key = key });
 					continue;
 				}
 
-				entries.Add(new ViewElementCollector.Entry
+				entries.Add(new CoatCollector.Entry
 				{
 					Key = key,
 					Target = component,
@@ -191,7 +191,7 @@ namespace EditorTool
 				Debug.LogWarning($"View {viewType.Name} 没有收集到任何字段。");
 			}
 
-			Undo.RecordObject(collector, "Rebuild View Element Collector");
+			Undo.RecordObject(collector, "Rebuild CoatCollector");
 
 			SerializedObject serializedObject = new SerializedObject(collector);
 			SerializedProperty viewTypeProperty = serializedObject.FindProperty("viewTypeName");
@@ -213,7 +213,7 @@ namespace EditorTool
 			EditorUtility.SetDirty(collector);
 		}
 
-		private static Type ResolveViewType(ViewElementCollector collector)
+		private static Type ResolveViewType(CoatCollector collector)
 		{
 			string typeName = collector.ViewTypeName;
 			if (string.IsNullOrEmpty(typeName)) typeName = collector.name;
@@ -239,7 +239,7 @@ namespace EditorTool
 			if (fieldType.GetGenericTypeDefinition() != typeof(NodeRef<>)) return false;
 
 			Type valueType = fieldType.GetGenericArguments()[0];
-			if (!typeof(ViewWidget).IsAssignableFrom(valueType)) return false;
+			if (!typeof(View).IsAssignableFrom(valueType)) return false;
 			widgetType = valueType;
 			return true;
 		}

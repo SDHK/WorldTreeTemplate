@@ -17,6 +17,7 @@
 ****************************************/
 
 using System;
+using System.Collections.Concurrent;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
@@ -70,6 +71,11 @@ namespace UnityMCP.Editor
 		private static Thread acceptThread;
 		private static Handler handler;
 		private static volatile bool running;
+
+		/// <summary>
+		/// 已接受的连接：域重载前必须关掉，否则它会和监听端口一起被旧域带到新域，导致新域 bind 失败。
+		/// </summary>
+		private static readonly ConcurrentDictionary<TcpClient, byte> clients = new ConcurrentDictionary<TcpClient, byte>();
 
 		/// <summary>
 		/// 绑定失败后的重试次数（每次间隔 500ms）。域重载后旧监听要一点时间才释放。
@@ -146,6 +152,13 @@ namespace UnityMCP.Editor
 
 			try { if (l != null) l.Stop(); } catch (Exception) { }
 
+			// 关掉所有已接受的连接，让端口真正释放；只关监听不足以释放同一端点的连接。
+			foreach (TcpClient client in clients.Keys)
+			{
+				try { client.Close(); } catch (Exception) { }
+			}
+			clients.Clear();
+
 			// 等 accept 循环真正退出，保证 socket 在域卸载前已经关闭，
 			// 否则下一次 Start 会和这个还没释放的监听抢端口。
 			Thread t = acceptThread;
@@ -176,6 +189,7 @@ namespace UnityMCP.Editor
 					break; // 监听被 Stop
 				}
 				TcpClient c = client;
+				clients[c] = 0;
 				ThreadPool.QueueUserWorkItem(_ => HandleClientSafe(c));
 			}
 		}
@@ -184,7 +198,11 @@ namespace UnityMCP.Editor
 		{
 			try { HandleClient(client); }
 			catch (Exception e) { UnityEngine.Debug.LogWarning("[UnityMcp] 连接处理异常: " + e.Message); }
-			finally { try { client.Close(); } catch (Exception) { } }
+			finally
+			{
+				clients.TryRemove(client, out _);
+				try { client.Close(); } catch (Exception) { }
+			}
 		}
 
 		private static void HandleClient(TcpClient client)

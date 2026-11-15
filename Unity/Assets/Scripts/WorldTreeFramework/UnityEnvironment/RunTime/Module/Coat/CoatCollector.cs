@@ -5,10 +5,10 @@ using UnityEngine;
 namespace WorldTree
 {
 	/// <summary>
-	/// 视图平台元素收集器：保存 View 字段名到 prefab 平台对象的映射。
+	/// 视图外套收集器：挂在这一级根上，保存名字到平台对象的映射。
 	/// </summary>
 	[DisallowMultipleComponent]
-	public class ViewElementCollector : MonoBehaviour
+	public class CoatCollector : MonoBehaviour
 	{
 		/// <summary>
 		/// 收集项

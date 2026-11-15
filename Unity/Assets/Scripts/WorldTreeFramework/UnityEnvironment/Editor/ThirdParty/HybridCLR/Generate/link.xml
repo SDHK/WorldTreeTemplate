@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <linker>
   <assembly fullname="System">
     <type fullname="System.Diagnostics.Stopwatch" preserve="all" />
@@ -224,8 +224,8 @@
     <type fullname="WorldTree.CurveManager" preserve="all" />
     <type fullname="WorldTree.DataBaseManager" preserve="all" />
     <type fullname="WorldTree.DataBaseManagerRule" preserve="all" />
-    <type fullname="WorldTree.IViewElement" preserve="all" />
-    <type fullname="WorldTree.IViewLayerElement" preserve="all" />
+    <type fullname="WorldTree.IViewDraw" preserve="all" />
+    <type fullname="WorldTree.ViewDraw" preserve="all" />
     <type fullname="WorldTree.InputArchive" preserve="all" />
     <type fullname="WorldTree.InputBind" preserve="all" />
     <type fullname="WorldTree.InputBoardKey" preserve="all" />
@@ -251,7 +251,6 @@
     <type fullname="WorldTree.TreeTweenRule" preserve="all" />
     <type fullname="WorldTree.TreeTween`1" preserve="all" />
     <type fullname="WorldTree.View" preserve="all" />
-    <type fullname="WorldTree.ViewBind" preserve="all" />
     <type fullname="WorldTree.ViewLayer" preserve="all" />
     <type fullname="WorldTree.ViewLayerRule" preserve="all" />
     <type fullname="WorldTree.ViewManager" preserve="all" />

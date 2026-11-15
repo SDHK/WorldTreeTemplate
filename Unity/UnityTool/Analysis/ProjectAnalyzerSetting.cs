@@ -29,7 +29,8 @@ namespace WorldTree.Analyzer
 			new CodeNodeDiagnosticConfig(),
 			new RuleDiagnosticConfig(),
 			new StaticRuleDiagnosticConfig(),
-			new ObjectDiagnosticConfig()
+			new ObjectDiagnosticConfig(),
+			new TreeTaskDiagnosticConfig()
 		};
 
 		public static List<DiagnosticConfigGroup> HotFixConfigs = new()
@@ -52,7 +53,8 @@ namespace WorldTree.Analyzer
 			new RuleDiagnosticConfig(),
 			new StaticRuleDiagnosticConfig(),
 			//new ProjectBanUnitDiagnosticConfig(), //由于Rule也继承了Unit，所以这里不再需要
-			new ObjectDiagnosticConfig()
+			new ObjectDiagnosticConfig(),
+			new TreeTaskDiagnosticConfig()
 		};
 	}
 

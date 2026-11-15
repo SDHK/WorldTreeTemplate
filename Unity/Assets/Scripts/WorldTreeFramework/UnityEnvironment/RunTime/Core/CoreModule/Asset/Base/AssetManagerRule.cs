@@ -18,10 +18,35 @@ namespace WorldTree
 		/// </summary>
 		public static AssetManager GetAssetManager(this World self)
 		{
-			if (self.TryGetComponent(out AssetManager manager)) return manager;
+			// 资源只给 Unity 主线程用：固定挂在主世界线的 world（第一个启动的世界）上。
+			WorldLine mainLine = self.Line?.Core?.MainLine;
+			World owner = GetMainWorld(mainLine);
+			if (owner == null)
+			{
+				// 主世界线自己还在创建、字段分支里暂时没有 World 时，退回当前世界。
+				owner = mainLine == self.Line ? self : mainLine ?? self;
+			}
 
-			self.AddComponent(out manager);
+			if (owner.TryGetComponent(out AssetManager manager)) return manager;
+
+			owner.AddComponent(out manager);
 			return manager;
+		}
+
+		/// <summary>
+		/// 取主世界线上的第一个 World（也就是第一个启动的世界）。
+		/// </summary>
+		private static World GetMainWorld(WorldLine line)
+		{
+			if (line == null) return null;
+			if (NodeBranchHelper.TryGetBranch(line, out FieldBranch branch))
+			{
+				foreach (INode node in branch)
+				{
+					if (node is World world) return world;
+				}
+			}
+			return null;
 		}
 
 		/// <summary>

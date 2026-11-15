@@ -74,6 +74,7 @@ namespace WorldTree
 
 		public async TreeTask<Object> LoadAsync(string address)
 		{
+			await this.TreeTaskCompleted();
 			AssetEntry entry = GetOrAddEntry(address);
 			if (entry.Asset != null) return entry.Asset;
 

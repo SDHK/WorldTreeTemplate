@@ -58,7 +58,6 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Assets\Scripts\HotUpdate\HotFixUnity\Client\_Test\ViewTest.cs" />
-    <Compile Include="Assets\Scripts\HotUpdate\HotFixUnity\Client\Modules\View\ViewLayerElement.cs" />
     <Compile Include="Assets\Scripts\HotUpdate\HotFixUnity\Client\_Test\YooAssetTest.cs" />
     <Compile Include="Assets\Scripts\HotUpdate\HotFixUnity\Client\Modules\Input\InputDriverKeyboardRule.cs" />
     <Compile Include="Assets\Scripts\HotUpdate\HotFixUnity\Client\_Test\DataBaseTestRule.cs" />
@@ -78,7 +77,6 @@
     <Compile Include="Assets\Scripts\HotUpdate\HotFixUnity\Client\_Test\LiteDBTest.cs" />
     <Compile Include="Assets\Scripts\HotUpdate\HotFixUnity\Client\_Test\TaskTest.cs" />
     <Compile Include="Assets\Scripts\HotUpdate\HotFixUnity\Client\_Test\TreeValueTest.cs" />
-    <Compile Include="Assets\Scripts\HotUpdate\HotFixUnity\Client\Modules\View\ViewLayerElementRule.cs" />
     <Compile Include="Assets\Scripts\HotUpdate\HotFixUnity\Client\_Test\MainWorldRule.cs" />
     <Compile Include="Assets\Scripts\HotUpdate\HotFixUnity\Client\_Test\TreeTaskTest.cs" />
     <Compile Include="Assets\Scripts\HotUpdate\HotFixUnity\Client\_Test\SphereManagerTest.cs" />

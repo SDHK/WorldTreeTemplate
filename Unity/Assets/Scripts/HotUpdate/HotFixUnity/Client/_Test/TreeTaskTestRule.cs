@@ -36,6 +36,10 @@ namespace WorldTree.Server
 			int sum = await NestedAdd(self, 3, 4);
 			self.Log($"[1] 嵌套 await 结果 {sum}");
 
+			self.Log("---- [1b] 外层只 await 一个有同步点的内层 ----");
+			await Outer(self);
+			self.Log("[1b] 外层完成");
+
 			self.Log("---- [2] AsyncYield 逐帧等待 ----");
 			await YieldFrames(self, 3);
 
@@ -68,7 +72,23 @@ namespace WorldTree.Server
 			//队列锁全是同步操作，协程一驱动就会跑到尾，不用再 await（TreeTask 的 GetResult 会还池，双重 await 会挂住）
 			QueueLock(self).Coroutine(lockToken);
 
-			self.Log("======== TreeTask 测试结束 ========");
+			self.Log("======== TreeTask 测试通过 ========");
+		}
+
+		/// <summary>
+		/// 内层：只过同步点
+		/// </summary>
+		private static async TreeTask Inner(TreeTaskTest self)
+		{
+			await self.TreeTaskCompleted();
+		}
+
+		/// <summary>
+		/// 外层：没有自己的同步点，只 await 内层
+		/// </summary>
+		private static async TreeTask Outer(TreeTaskTest self)
+		{
+			await Inner(self);
 		}
 
 		/// <summary>

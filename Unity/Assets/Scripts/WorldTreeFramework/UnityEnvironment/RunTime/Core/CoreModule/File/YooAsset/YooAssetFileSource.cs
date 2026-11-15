@@ -26,11 +26,17 @@ namespace WorldTree
 		private readonly ResourcePackage package;
 
 		/// <summary>
+		/// 资源管理器（TreeTask 同步点需要世界节点）
+		/// </summary>
+		private readonly YooAssetManager manager;
+
+		/// <summary>
 		/// 创建 YooAsset 文件源
 		/// </summary>
 		public YooAssetFileSource(YooAssetManager manager)
 		{
 			if (manager == null) throw new ArgumentNullException(nameof(manager));
+			this.manager = manager;
 			package = manager.Package ?? throw new InvalidOperationException("YooAsset package 未初始化");
 		}
 
@@ -101,6 +107,7 @@ namespace WorldTree
 		/// </summary>
 		public override async TreeTask<FileHandle> OpenAsync(INode parent, string path, FileOpenMode mode, FileOpenAccess access)
 		{
+			await manager.TreeTaskCompleted();
 			if (parent == null) throw new ArgumentNullException(nameof(parent));
 			if (mode != FileOpenMode.Open || access != FileOpenAccess.Read)
 				throw new FileException(FileError.NotSupported, path, "YooAsset 文件源只读");
