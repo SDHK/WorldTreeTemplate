@@ -58,9 +58,12 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Assets\Scripts\HotUpdate\HotFix\Generated\WorldLineConfig.cs" />
+    <Compile Include="Assets\Scripts\HotUpdate\HotFix\Client\View\UI\ViewUINormal.cs" />
     <Compile Include="Assets\Scripts\HotUpdate\HotFix\Generated\Tables.cs" />
+    <Compile Include="Assets\Scripts\HotUpdate\HotFix\Client\View\UI\ViewUITop.cs" />
     <Compile Include="Assets\Scripts\HotUpdate\HotFix\Generated\StartTables.cs" />
     <Compile Include="Assets\Scripts\HotUpdate\HotFix\Generated\WorldLineConfigData.cs" />
+    <Compile Include="Assets\Scripts\HotUpdate\HotFix\Client\_Test\FormTest.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Assets\Scripts\HotUpdate\HotFix\WorldTree.HotFix.asmdef" />

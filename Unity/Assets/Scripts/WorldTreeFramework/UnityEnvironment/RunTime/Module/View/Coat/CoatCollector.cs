@@ -17,7 +17,7 @@ namespace WorldTree
 		public class Entry
 		{
 			/// <summary>
-			/// View 字段名
+			/// 查找名。和视图上的 ViewName 对上。
 			/// </summary>
 			public string Key;
 
@@ -40,7 +40,7 @@ namespace WorldTree
 		private Entry[] entries = Array.Empty<Entry>();
 
 		/// <summary>
-		/// 运行时查找表
+		/// 运行时名字查找表。重名的不进入表。
 		/// </summary>
 		private Dictionary<string, UnityEngine.Object> mapDict;
 
@@ -63,7 +63,7 @@ namespace WorldTree
 		public IReadOnlyList<Entry> Entries => entries;
 
 		/// <summary>
-		/// 尝试获取平台对象
+		/// 按名字获取平台对象。重名的查不到。
 		/// </summary>
 		public bool TryGet(string key, out UnityEngine.Object target)
 		{
@@ -72,7 +72,7 @@ namespace WorldTree
 		}
 
 		/// <summary>
-		/// 尝试获取平台组件
+		/// 按名字获取平台组件
 		/// </summary>
 		public bool TryGet<T>(string key, out T target)
 			where T : UnityEngine.Object
@@ -105,10 +105,20 @@ namespace WorldTree
 			if (mapDict != null) return;
 
 			mapDict = new Dictionary<string, UnityEngine.Object>(entries.Length);
+			Dictionary<string, int> countDict = new Dictionary<string, int>();
 			for (int i = 0; i < entries.Length; i++)
 			{
 				Entry entry = entries[i];
 				if (entry == null || string.IsNullOrEmpty(entry.Key)) continue;
+				countDict.TryGetValue(entry.Key, out int count);
+				countDict[entry.Key] = count + 1;
+			}
+
+			for (int i = 0; i < entries.Length; i++)
+			{
+				Entry entry = entries[i];
+				if (entry == null || string.IsNullOrEmpty(entry.Key)) continue;
+				if (countDict[entry.Key] != 1) continue;
 				mapDict[entry.Key] = entry.Target;
 			}
 		}

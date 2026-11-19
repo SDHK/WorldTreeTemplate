@@ -10,9 +10,9 @@
 namespace WorldTree
 {
 	/// <summary>
-	/// 测试视图
+	/// 测试界面
 	/// </summary>
-	public partial class ViewTestWindow : ViewWindow
+	public partial class FormMain : ViewForm
 	{
 		/// <summary>
 		/// 名称
@@ -22,7 +22,7 @@ namespace WorldTree
 		/// <summary>
 		/// 测试文本
 		/// </summary>
-		public NodeRef<ViewText> Text;
+		public NodeRef<ViewText> Title;
 
 		/// <summary>
 		/// 测试按钮
@@ -36,21 +36,19 @@ namespace WorldTree
 
 	}
 
-	[NodeRuleTarget(nameof(ViewTestWindow))]
-	public static partial class ViewTestWindowRule
+	[NodeRuleTarget(nameof(FormMain))]
+	public static partial class FormTestRule
 	{
 		[NodeRule(nameof(Open))]
-		private static void OnOpenRule(this ViewTestWindow self)
+		private static void OnOpenRule(this FormMain self)
 		{
-			self.Log($"视图窗口节点添加！！!{self.Depth}:{self.Layer}:{self.Order}");
+			self.Log($"界面节点添加！！!{self.Depth}:{self.Layer}:{self.Order}");
 		}
 
 		[NodeRule(nameof(LayerChange))]
-		private static void OnLayerChangeRule(this ViewTestWindow self)
+		private static void OnLayerChangeRule(this FormMain self)
 		{
-			self.Log($"视图窗口层级变更！！!{self.Depth}:{self.Layer}:{self.Order}");
+			self.Log($"界面层级变更！！!{self.Depth}:{self.Layer}:{self.Order}");
 		}
-
-
 	}
 }

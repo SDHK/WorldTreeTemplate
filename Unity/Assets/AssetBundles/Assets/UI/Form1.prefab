@@ -337,9 +337,8 @@ GameObject:
   - component: {fileID: 5146550756615051593}
   - component: {fileID: 5146550756615051592}
   - component: {fileID: 5146550756615051596}
-  - component: {fileID: 7582038616427321029}
   m_Layer: 5
-  m_Name: Window1
+  m_Name: Form1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -439,24 +438,6 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
---- !u!114 &7582038616427321029
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5146550756615051591}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4e9c12f1a849b8448cc9da92b88faee, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  components:
-  - {fileID: 5146550756615051596}
-  - {fileID: 5146550757591215562}
-  - {fileID: 4867891646362886399}
-  - {fileID: 3284395098715412288}
-  - {fileID: 4885343928105856138}
 --- !u!1 &5146550757591215560
 GameObject:
   m_ObjectHideFlags: 0

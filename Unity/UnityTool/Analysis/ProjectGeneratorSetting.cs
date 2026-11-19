@@ -46,6 +46,7 @@ namespace WorldTree.SourceGenerator
 			typeof(TreeDataSerializeGeneratorRun),
 			typeof(TreePackSerializeGeneratorRun),
 			typeof(RuleMethodGeneratorRun),
+			typeof(ViewFieldOpenGeneratorRun),
 		};
 	}
 

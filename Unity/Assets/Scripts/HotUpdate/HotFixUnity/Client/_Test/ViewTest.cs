@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace WorldTree
 {
@@ -40,8 +40,8 @@ namespace WorldTree
 
 
 
-			//viewLayer.TryAddView(out ViewTestWindow view);
-			//view.Name = "测试窗口ViewTestWindow";
+			//viewLayer.TryAddView(out FormTest view);
+			//view.Name = "测试界面FormTest";
 
 			//// 1. 打开
 			//await viewLayer.OpenView(view.Type);

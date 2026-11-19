@@ -255,7 +255,7 @@
     <type fullname="WorldTree.ViewLayerRule" preserve="all" />
     <type fullname="WorldTree.ViewManager" preserve="all" />
     <type fullname="WorldTree.ViewManagerRule" preserve="all" />
-    <type fullname="WorldTree.ViewTestWindow" preserve="all" />
+    <type fullname="WorldTree.FormTest" preserve="all" />
   </assembly>
   <assembly fullname="WorldTree.ThirdParty">
     <type fullname="Luban.BeanBase" preserve="all" />
