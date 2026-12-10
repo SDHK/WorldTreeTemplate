@@ -2,13 +2,13 @@
     "Summary": {
         "YooVersion": "2.1.1",
         "UnityVersion": "2021.3.16f1",
-        "BuildDate": "2026/10/28 18:11:17",
-        "BuildSeconds": 4,
+        "BuildDate": "2026/12/10 22:48:05",
+        "BuildSeconds": 14,
         "BuildTarget": 19,
         "BuildMode": 0,
         "BuildPipeline": "BuiltinBuildPipeline",
         "BuildPackageName": "DefaultPackage",
-        "BuildPackageVersion": "2026-10-28-1091",
+        "BuildPackageVersion": "2026-12-10-1366",
         "UniqueBundleName": false,
         "EnableAddressable": true,
         "LocationToLower": false,
@@ -24,36 +24,36 @@
         "AssetFileTotalCount": 19,
         "MainAssetTotalCount": 19,
         "AllBundleTotalCount": 4,
-        "AllBundleTotalSize": 2154687,
+        "AllBundleTotalSize": 2154714,
         "EncryptedBundleTotalCount": 0,
         "EncryptedBundleTotalSize": 0
     },
     "AssetInfos": [
         {
-            "Address": "MainWindow",
-            "AssetPath": "Assets/AssetBundles/Assets/UI/MainWindow.prefab",
-            "AssetGUID": "b734efd44fc2c1445b21992e396bcf25",
-            "AssetTags": [],
-            "MainBundleName": "assets_assetbundles_assets_ui.bundle",
-            "MainBundleSize": 12955,
-            "DependAssets": []
-        },
-        {
-            "Address": "Window1",
-            "AssetPath": "Assets/AssetBundles/Assets/UI/Window1.prefab",
+            "Address": "Form1",
+            "AssetPath": "Assets/AssetBundles/Assets/UI/Form1.prefab",
             "AssetGUID": "7b84226f471047c40b8f96865d56e1d4",
             "AssetTags": [],
             "MainBundleName": "assets_assetbundles_assets_ui.bundle",
-            "MainBundleSize": 12955,
+            "MainBundleSize": 12982,
             "DependAssets": []
         },
         {
-            "Address": "Window2",
-            "AssetPath": "Assets/AssetBundles/Assets/UI/Window2.prefab",
+            "Address": "Form2",
+            "AssetPath": "Assets/AssetBundles/Assets/UI/Form2.prefab",
             "AssetGUID": "b41dfb18970a2614386cd864de30e5d9",
             "AssetTags": [],
             "MainBundleName": "assets_assetbundles_assets_ui.bundle",
-            "MainBundleSize": 12955,
+            "MainBundleSize": 12982,
+            "DependAssets": []
+        },
+        {
+            "Address": "FormMain",
+            "AssetPath": "Assets/AssetBundles/Assets/UI/FormMain.prefab",
+            "AssetGUID": "b734efd44fc2c1445b21992e396bcf25",
+            "AssetTags": [],
+            "MainBundleName": "assets_assetbundles_assets_ui.bundle",
+            "MainBundleSize": 12982,
             "DependAssets": []
         },
         {
@@ -236,17 +236,17 @@
     "BundleInfos": [
         {
             "BundleName": "assets_assetbundles_assets_ui.bundle",
-            "FileName": "4ab2234e5c992e922bc3b44f3eda75f7.bundle",
-            "FileHash": "4ab2234e5c992e922bc3b44f3eda75f7",
-            "FileCRC": "dbe7155f",
-            "FileSize": 12955,
+            "FileName": "39cb1f76118d23e40cc6b7417ae06b00.bundle",
+            "FileHash": "39cb1f76118d23e40cc6b7417ae06b00",
+            "FileCRC": "c116d5c3",
+            "FileSize": 12982,
             "Encrypted": false,
             "Tags": [],
             "DependBundles": [],
             "AllBuiltinAssets": [
-                "Assets/AssetBundles/Assets/UI/MainWindow.prefab",
-                "Assets/AssetBundles/Assets/UI/Window1.prefab",
-                "Assets/AssetBundles/Assets/UI/Window2.prefab"
+                "Assets/AssetBundles/Assets/UI/Form1.prefab",
+                "Assets/AssetBundles/Assets/UI/Form2.prefab",
+                "Assets/AssetBundles/Assets/UI/FormMain.prefab"
             ]
         },
         {

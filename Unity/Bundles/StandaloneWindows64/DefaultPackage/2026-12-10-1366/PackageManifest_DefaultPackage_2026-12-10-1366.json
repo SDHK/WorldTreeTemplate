@@ -6,25 +6,25 @@
     "OutputNameStyle": 0,
     "BuildPipeline": "BuiltinBuildPipeline",
     "PackageName": "DefaultPackage",
-    "PackageVersion": "2026-10-28-1091",
+    "PackageVersion": "2026-12-10-1366",
     "AssetList": [
         {
-            "Address": "MainWindow",
-            "AssetPath": "Assets/AssetBundles/Assets/UI/MainWindow.prefab",
+            "Address": "Form1",
+            "AssetPath": "Assets/AssetBundles/Assets/UI/Form1.prefab",
             "AssetGUID": "",
             "AssetTags": [],
             "BundleID": 0
         },
         {
-            "Address": "Window1",
-            "AssetPath": "Assets/AssetBundles/Assets/UI/Window1.prefab",
+            "Address": "Form2",
+            "AssetPath": "Assets/AssetBundles/Assets/UI/Form2.prefab",
             "AssetGUID": "",
             "AssetTags": [],
             "BundleID": 0
         },
         {
-            "Address": "Window2",
-            "AssetPath": "Assets/AssetBundles/Assets/UI/Window2.prefab",
+            "Address": "FormMain",
+            "AssetPath": "Assets/AssetBundles/Assets/UI/FormMain.prefab",
             "AssetGUID": "",
             "AssetTags": [],
             "BundleID": 0
@@ -177,10 +177,10 @@
     "BundleList": [
         {
             "BundleName": "assets_assetbundles_assets_ui.bundle",
-            "UnityCRC": 3302815145,
-            "FileHash": "4ab2234e5c992e922bc3b44f3eda75f7",
-            "FileCRC": "dbe7155f",
-            "FileSize": 12955,
+            "UnityCRC": 3895780734,
+            "FileHash": "39cb1f76118d23e40cc6b7417ae06b00",
+            "FileCRC": "c116d5c3",
+            "FileSize": 12982,
             "Encrypted": false,
             "Tags": [],
             "DependIDs": []

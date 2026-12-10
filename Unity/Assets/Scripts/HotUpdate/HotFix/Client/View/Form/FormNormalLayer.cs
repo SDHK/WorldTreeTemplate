@@ -12,7 +12,7 @@ namespace WorldTree
 	/// <summary>
 	/// 普通常驻层。
 	/// </summary>
-	public class ViewUINormal : ViewLayer
+	public class FormNormalLayer : ViewRootLayer
 	{
 	}
 }

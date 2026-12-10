@@ -12,7 +12,7 @@ namespace WorldTree
 	/// <summary>
 	/// 顶层常驻界面。
 	/// </summary>
-	public class ViewUITop : ViewLayer
+	public class FormTopLayer : ViewRootLayer
 	{
 	}
 }

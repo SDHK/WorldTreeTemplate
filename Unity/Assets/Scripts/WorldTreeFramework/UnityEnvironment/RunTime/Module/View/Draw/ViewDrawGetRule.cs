@@ -24,7 +24,7 @@ namespace WorldTree
 			if (!TryCollectorOf(self, parent, out CoatCollector collector))
 				return await Load<T>(self, parent);
 
-			string name = NameOf(self);
+			string name = self.ViewName;
 			if (!collector.TryGet(name, out Object target))
 				throw new System.Exception($"{collector.name} 没有挂载 {name}");
 
@@ -37,7 +37,7 @@ namespace WorldTree
 		private static async TreeTask<T> Load<T>(View self, View parent)
 			where T : ViewDraw
 		{
-			T loaded = await self.World.PoolGetLoad<T>(NameOf(self));
+			T loaded = await self.World.PoolGetLoad<T>(self.ViewName);
 			if (!await Alive(self))
 			{
 				loaded?.Dispose();
@@ -65,30 +65,22 @@ namespace WorldTree
 			if (!await Alive(self)) return null;
 
 			self.World.NewUnit(out T draw);
-			if (!PutCoat(draw, target))
-			{
-				draw.Dispose();
-				throw new System.Exception($"{collector.name} 的 {label} 上没有 {CoatName(draw)}");
-			}
+			draw.Target = target;
 			return draw;
 		}
 
 		/// <summary>
-		/// 没有视图父级：包住场景里唯一的收集器。
+		/// 没有视图父级：按 ViewName 包住场景里的收集器。
 		/// </summary>
 		private static async TreeTask<T> SceneRoot<T>(View self)
 			where T : ViewDraw
 		{
-			CoatCollector scene = FindSceneCollector();
+			CoatCollector scene = FindSceneCollector(self.ViewName);
 			if (!await Alive(self)) return null;
 
 			GameObject.DontDestroyOnLoad(scene.gameObject);
 			self.World.NewUnit(out T draw);
-			if (!PutCoat(draw, scene))
-			{
-				draw.Dispose();
-				throw new System.Exception("这只壳不拿 CoatCollector");
-			}
+			draw.Target = scene;
 			return draw;
 		}
 
@@ -99,7 +91,7 @@ namespace WorldTree
 		{
 			collector = null;
 			if (parent.Draw.Value is not ViewDraw draw)
-				throw new System.Exception($"{NameOf(self)} 的父级还没有壳");
+				throw new System.Exception($"{self.ViewName} 的父级还没有壳");
 			if (draw.Target is CoatCollector coat)
 			{
 				collector = coat;
@@ -123,43 +115,6 @@ namespace WorldTree
 		}
 
 		/// <summary>
-		/// 写入壳上的 Coat。已经是目标组件就直接用，否则取它所在物体上的那个组件。
-		/// </summary>
-		private static bool PutCoat(ViewDraw draw, Object raw)
-		{
-			if (draw is ViewDraw<CoatCollector> collectorShell) return PutComponent(collectorShell, raw);
-			if (draw is ViewDraw<CoatLayer> layerShell) return PutComponent(layerShell, raw);
-			return false;
-		}
-
-		/// <summary>
-		/// 把平台对象收成壳要的组件。
-		/// </summary>
-		private static bool PutComponent<T>(ViewDraw<T> shell, Object raw)
-			where T : Component
-		{
-			T coat = raw as T;
-			if (coat == null)
-			{
-				GameObject body = raw as GameObject;
-				if (body == null && raw is Component component) body = component.gameObject;
-				if (body != null) coat = body.GetComponent<T>();
-			}
-			if (coat == null) return false;
-			shell.Coat = coat;
-			return true;
-		}
-
-		/// <summary>
-		/// 这只壳要的组件名。
-		/// </summary>
-		private static string CoatName(ViewDraw draw)
-		{
-			if (draw is ViewDraw<CoatLayer>) return nameof(CoatLayer);
-			return nameof(CoatCollector);
-		}
-
-		/// <summary>
 		/// 壳上这一级物体的变换。没有就不改父级。
 		/// </summary>
 		private static Transform RootOf(ViewDraw draw)
@@ -170,28 +125,20 @@ namespace WorldTree
 		}
 
 		/// <summary>
-		/// 视图名字。添加时已写成类名，控件可以覆盖。
+		/// 按 ViewName 取场景里的收集器。物体短名对上即可。没有或多只都抛出。
 		/// </summary>
-		private static string NameOf(View self)
-		{
-			if (!string.IsNullOrEmpty(self.ViewName)) return self.ViewName;
-			return self.GetType().Name;
-		}
-
-		/// <summary>
-		/// 场景里唯一的收集器。没有或多于一个都抛出。
-		/// </summary>
-		private static CoatCollector FindSceneCollector()
+		private static CoatCollector FindSceneCollector(string name)
 		{
 			CoatCollector found = null;
 			CoatCollector[] collectors = Object.FindObjectsOfType<CoatCollector>(true);
 			foreach (CoatCollector collector in collectors)
 			{
-				if (found != null) throw new System.Exception("场景里只能有一个 CoatCollector");
+				if (collector.gameObject.name != name) continue;
+				if (found != null) throw new System.Exception($"场景里有多只名为 {name} 的 CoatCollector");
 				found = collector;
 			}
 
-			if (found == null) throw new System.Exception("场景里没有 CoatCollector");
+			if (found == null) throw new System.Exception($"场景里没有名为 {name} 的 CoatCollector");
 			return found;
 		}
 
