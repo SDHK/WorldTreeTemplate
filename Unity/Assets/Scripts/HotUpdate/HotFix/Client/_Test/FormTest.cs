@@ -9,11 +9,15 @@
 
 namespace WorldTree
 {
+
+
 	/// <summary>
 	/// 测试界面
 	/// </summary>
 	public partial class FormMain : ViewForm
 	{
+		public class RootLayer : RootLayerOfBase<FormMain, FormNormalLayer> { }
+
 		/// <summary>
 		/// 名称
 		/// </summary>

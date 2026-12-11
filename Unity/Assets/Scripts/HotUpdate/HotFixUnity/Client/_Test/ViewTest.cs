@@ -18,7 +18,7 @@ namespace WorldTree
 	}
 
 	/// <summary>
-	/// 视图测试执行器。打开界面总层和普通层，再从普通层打开 FormMain。
+	/// 视图测试执行器。打开界面总层，从管理器取普通层，再挂上并打开 FormMain。
 	/// 顶层的层号现在对不上，这条不查。
 	/// </summary>
 	internal static class ViewTestRunner
@@ -47,15 +47,15 @@ namespace WorldTree
 			FormLayer got = await windowManager.GetLayer<FormLayer>();
 			Check(ReferenceEquals(layer, got), "GetLayer 取到界面总层");
 
-			FormNormalLayer normal = await WaitNormal(layer);
+			FormNormalLayer normal = await windowManager.GetLayer<FormNormalLayer>();
+			await WaitOpen(normal);
 			Check(normal.IsOpen, "普通层已打开");
 			Check(normal.Layer == 0, "普通层排序号是 0");
 			Check(!normal.Draw.IsNull, "普通层已挂上壳");
 			Check(ReferenceEquals(normal.ParentLayer, layer), "普通层挂在总层下");
 
-			normal.TryAddView(out FormMain form);
-			Check(form != null, "界面已挂上");
-			await normal.OpenView<FormMain>();
+			Check(self.TryAddView(out FormMain form), "界面已挂上");
+			await windowManager.Open<FormMain>();
 			Check(form.IsOpen, "界面已打开");
 			Check(form.Layer == 0, "界面排序号是 0");
 			Check(!form.Draw.IsNull, "界面已挂上壳");
@@ -65,15 +65,14 @@ namespace WorldTree
 		}
 
 		/// <summary>
-		/// 总层打开时已经把普通层排上。这里只等那次打开跑完，不再另开一次。
+		/// 总层打开时已经把普通层登记到管理器。这里等那次打开跑完，不再另开一次。
 		/// </summary>
-		private static async TreeTask<FormNormalLayer> WaitNormal(FormLayer layer)
+		private static async TreeTask WaitOpen(FormNormalLayer normal)
 		{
 			for (int i = 0; i < 32; i++)
 			{
-				await layer.TreeTaskCompleted();
-				layer.TryAddView(out FormNormalLayer normal);
-				if (normal != null && normal.IsOpen && !normal.Draw.IsNull) return normal;
+				await normal.TreeTaskCompleted();
+				if (normal.IsOpen && !normal.Draw.IsNull) return;
 			}
 
 			throw new Exception("视图测试失败：普通层没有打开");

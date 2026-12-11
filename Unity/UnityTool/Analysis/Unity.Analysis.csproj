@@ -66,6 +66,7 @@
 
   <Target Name="PostBuild" AfterTargets="PostBuildEvent">
     <Copy SourceFiles="$(TargetDir)/$(TargetName).dll" DestinationFolder="$(ProjectDir)..\..\Assets\Scripts\AOT\Plugins\" ContinueOnError="false" />
+    
     <!--<Copy SourceFiles="$(TargetDir)/$(TargetName).pdb" DestinationFolder="$(ProjectDir)..\..\Assets\Scripts\AOT\Plugins\" ContinueOnError="false" />-->
     <Copy SourceFiles="$(ProjectDir)..\..\..\..\..\WorldTreeFramework\Bin\WorldTree.Core.dll;$(ProjectDir)..\..\..\..\..\WorldTreeFramework\Bin\WorldTree.Core.pdb;$(ProjectDir)..\..\..\..\..\WorldTreeFramework\Bin\WorldTree.Module.dll;$(ProjectDir)..\..\..\..\..\WorldTreeFramework\Bin\WorldTree.Module.pdb" DestinationFolder="$(ProjectDir)..\..\Assets\Scripts\AOT\Plugins\WorldTree\" ContinueOnError="false" />
   </Target>
