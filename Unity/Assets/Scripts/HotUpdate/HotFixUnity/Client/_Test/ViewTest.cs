@@ -54,7 +54,8 @@ namespace WorldTree
 			Check(!normal.Draw.IsNull, "普通层已挂上壳");
 			Check(ReferenceEquals(normal.ParentLayer, layer), "普通层挂在总层下");
 
-			Check(self.TryAddView(out FormMain form), "界面已挂上");
+			Check(windowManager.TryAddView(out FormMain form), "界面已挂上");
+			await windowManager.Open<FormMain>();
 			await windowManager.Open<FormMain>();
 			Check(form.IsOpen, "界面已打开");
 			Check(form.Layer == 0, "界面排序号是 0");

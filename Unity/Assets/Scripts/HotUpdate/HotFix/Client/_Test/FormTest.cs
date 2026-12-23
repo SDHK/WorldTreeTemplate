@@ -9,14 +9,12 @@
 
 namespace WorldTree
 {
-
-
 	/// <summary>
 	/// 测试界面
 	/// </summary>
 	public partial class FormMain : ViewForm
 	{
-		public class RootLayer : RootLayerOfBase<FormMain, FormNormalLayer> { }
+		class RootLayer : RootLayerOfTag<FormMain, FormNormalLayer> { }
 
 		/// <summary>
 		/// 名称
