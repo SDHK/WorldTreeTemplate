@@ -6,7 +6,8 @@ namespace WorldTree
 	/// 按视图取绘制壳。T 是要取出的壳类型。名字用视图上的 ViewName，空则用类名。
 	/// 没有视图父级才去场景里找收集器。
 	/// 父级有 CoatCollector：按名称取，没有就失败。
-	/// 父级没有 CoatCollector：按名称从加载池借，挂到父级壳下面。
+	/// 父级没有 CoatCollector：只有 DrawCollector 才按名称从加载池借，挂到父级壳下面。
+	/// 层和控件不向池借。
 	/// </summary>
 	public static class ViewDrawGetRule
 	{
@@ -22,7 +23,11 @@ namespace WorldTree
 				return await SceneRoot<T>(self);
 
 			if (!TryCollectorOf(self, parent, out CoatCollector collector))
+			{
+				if (typeof(T) != typeof(DrawCollector))
+					throw new System.Exception($"{self.ViewName} 的父级没有收集器");
 				return await Load<T>(self, parent);
+			}
 
 			string name = self.ViewName;
 			if (!collector.TryGet(name, out Object target))
@@ -54,7 +59,7 @@ namespace WorldTree
 		}
 
 		/// <summary>
-		/// 把收集器里的目标收成壳。目标是空的，或上面没有这只壳要的组件，都失败。
+		/// 把收集器里的目标收成壳。目标是空的就失败。收集器已经按行写入对应组件，这里直接交给壳。
 		/// </summary>
 		private static async TreeTask<T> BindFound<T>(View self, CoatCollector collector, Object target, string label)
 			where T : ViewDraw

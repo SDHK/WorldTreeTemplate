@@ -42,14 +42,8 @@ namespace WorldTree
 		{
 			await self.TreeTaskCompleted();
 			DrawLayer draw = await ViewDrawGetRule.GetDraw<DrawLayer>(self);
-			if (draw == null) return;
-			if (draw.Coat.Layer != self.Layer)
-			{
-				byte coatLayer = draw.Coat.Layer;
-				draw.Dispose();
-				throw new System.Exception($"{self.ViewName} 的 CoatLayer 层号是 {coatLayer}，节点层号是 {self.Layer}");
-			}
 			self.Draw = draw;
+			draw.Coat.Layer = self.Layer;
 		}
 	}
 }

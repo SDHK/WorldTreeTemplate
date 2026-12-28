@@ -23,6 +23,29 @@ namespace EditorTool
 		private const int LayerSlotCount = 8;
 
 		/// <summary>
+		/// View 类型到默认平台组件。
+		/// </summary>
+		private static readonly Dictionary<Type, Type> DefaultCoatTypes = new Dictionary<Type, Type>
+		{
+			{ typeof(ViewLayer), typeof(CoatLayer) },
+			{ typeof(ViewText), typeof(Text) },
+			{ typeof(ViewButton), typeof(Button) },
+			{ typeof(ViewImage), typeof(Image) },
+		};
+
+		/// <summary>
+		/// 面板上可选的组件类型。
+		/// </summary>
+		private static readonly Type[] CoatTypeOptions =
+		{
+			typeof(CoatLayer),
+			typeof(CoatCollector),
+			typeof(Text),
+			typeof(Button),
+			typeof(Image),
+		};
+
+		/// <summary>
 		/// 是否允许手动增删和改键
 		/// </summary>
 		private bool editTargets;
@@ -55,19 +78,19 @@ namespace EditorTool
 
 			EditorGUILayout.Space();
 			EditorGUILayout.HelpBox(
-				"在子级里按字段名称查找，碰到带收集器的子物体就停下它、不再往下。",
+				"在子级里按字段名称查找，碰到带收集器的子物体就停下它、不再往下。每行先选组件类型。拖入对应组件直接写入；拖入物体则取该组件，没有就不写入。",
 				MessageType.Info);
 		}
 
 		/// <summary>
-		/// 绘制收集列表。手动编辑时可以增删，并修改名称和组件。
+		/// 绘制收集列表。手动编辑时可以增删，并修改类型、名称和组件。
 		/// </summary>
 		private void DrawEntries()
 		{
 			SerializedProperty entries = serializedObject.FindProperty("entries");
+			FillMissingTypes(entries);
 
 			EditorGUILayout.Space();
-			//EditorGUILayout.LabelField("收集列表", EditorStyles.boldLabel);
 			editTargets = EditorGUILayout.ToggleLeft("编辑", editTargets);
 
 			if (entries.arraySize == 0)
@@ -99,6 +122,27 @@ namespace EditorTool
 				SerializedProperty item = entries.GetArrayElementAtIndex(index);
 				item.FindPropertyRelative("Key").stringValue = string.Empty;
 				item.FindPropertyRelative("Target").objectReferenceValue = null;
+				item.FindPropertyRelative("CoatTypeName").stringValue = string.Empty;
+			}
+		}
+
+		/// <summary>
+		/// 旧数据还没有类型时，按字段默认类型或已挂目标补上。
+		/// </summary>
+		private void FillMissingTypes(SerializedProperty entries)
+		{
+			CoatCollector collector = (CoatCollector)target;
+			for (int i = 0; i < entries.arraySize; i++)
+			{
+				SerializedProperty item = entries.GetArrayElementAtIndex(i);
+				SerializedProperty typeName = item.FindPropertyRelative("CoatTypeName");
+				if (!string.IsNullOrEmpty(typeName.stringValue) && ParseCoatType(typeName.stringValue) != null) continue;
+
+				Type inferred = InferCoatType(
+					collector,
+					item.FindPropertyRelative("Key").stringValue,
+					item.FindPropertyRelative("Target").objectReferenceValue);
+				if (inferred != null) typeName.stringValue = inferred.Name;
 			}
 		}
 
@@ -111,13 +155,19 @@ namespace EditorTool
 			SerializedProperty item = entries.GetArrayElementAtIndex(index);
 			SerializedProperty key = item.FindPropertyRelative("Key");
 			SerializedProperty targetProperty = item.FindPropertyRelative("Target");
+			SerializedProperty typeProperty = item.FindPropertyRelative("CoatTypeName");
 
+			Type coatType = ParseCoatType(typeProperty.stringValue);
+			Type defaultType = FindDefaultCoatType(collector, key.stringValue);
 			bool missing = targetProperty.objectReferenceValue == null;
 			bool duplicate = !string.IsNullOrEmpty(key.stringValue) && duplicated.Contains(key.stringValue);
+			bool wrongType = coatType == null
+				|| (!missing && !coatType.IsInstanceOfType(targetProperty.objectReferenceValue))
+				|| (defaultType != null && coatType != defaultType);
 
 			Color oldColor = GUI.color;
 			Color oldBackground = GUI.backgroundColor;
-			if (missing || duplicate)
+			if (missing || duplicate || wrongType)
 			{
 				GUI.color = new Color(1f, 0.35f, 0.35f);
 				GUI.backgroundColor = new Color(1f, 0.55f, 0.55f);
@@ -126,26 +176,52 @@ namespace EditorTool
 			EditorGUILayout.BeginHorizontal();
 			using (new EditorGUI.DisabledScope(!editTargets))
 			{
+				int current = IndexOfCoatType(coatType);
+				int popupIndex = current < 0 ? 0 : current + 1;
+				int selected = EditorGUILayout.Popup(popupIndex, CoatTypeLabels(), GUILayout.Width(110));
+				if (editTargets && selected != popupIndex)
+				{
+					if (selected <= 0)
+					{
+						typeProperty.stringValue = string.Empty;
+						coatType = null;
+					}
+					else
+					{
+						Type nextType = CoatTypeOptions[selected - 1];
+						typeProperty.stringValue = nextType.Name;
+						coatType = nextType;
+						UnityEngine.Object currentTarget = targetProperty.objectReferenceValue;
+						if (currentTarget != null && !nextType.IsInstanceOfType(currentTarget))
+						{
+							targetProperty.objectReferenceValue = CoatOf(nextType, currentTarget);
+						}
+					}
+				}
+
 				if (editTargets)
 				{
-					string nextKey = EditorGUILayout.TextField(key.stringValue, GUILayout.Width(120));
+					string nextKey = EditorGUILayout.TextField(key.stringValue, GUILayout.Width(100));
 					if (nextKey != key.stringValue) key.stringValue = nextKey;
 				}
 				else
 				{
 					EditorGUILayout.SelectableLabel(
 						key.stringValue,
-						GUILayout.Width(120),
+						GUILayout.Width(100),
 						GUILayout.Height(EditorGUIUtility.singleLineHeight));
 				}
 
-				UnityEngine.Object targetValue = EditorGUILayout.ObjectField(targetProperty.objectReferenceValue, typeof(UnityEngine.Object), true);
+				UnityEngine.Object targetValue = EditorGUILayout.ObjectField(
+					targetProperty.objectReferenceValue,
+					coatType ?? typeof(UnityEngine.Object),
+					true);
 				if (editTargets && !ReferenceEquals(targetValue, targetProperty.objectReferenceValue))
 				{
 					if (targetValue == null) targetProperty.objectReferenceValue = null;
 					else
 					{
-						UnityEngine.Object coat = CoatOf(collector, key.stringValue, targetValue);
+						UnityEngine.Object coat = CoatOf(coatType, targetValue);
 						if (coat != null) targetProperty.objectReferenceValue = coat;
 					}
 				}
@@ -245,18 +321,24 @@ namespace EditorTool
 					continue;
 				}
 
+				CoatCollector.Entry row = new CoatCollector.Entry
+				{
+					Key = key,
+					CoatTypeName = coatType.Name,
+				};
+
 				Transform targetTransform = FindInBounds(collector.transform, key, out int count);
 				if (count > 1)
 				{
 					Debug.LogWarning($"字段 {viewType.Name}.{field.Name} 在收集边界内有 {count} 个同名节点，需要手动挂载。");
-					nameRows.Add(new CoatCollector.Entry { Key = key });
+					nameRows.Add(row);
 					continue;
 				}
 
 				if (targetTransform == null)
 				{
 					Debug.LogWarning($"字段 {viewType.Name}.{field.Name} 找不到同名节点，需要手动挂载。");
-					nameRows.Add(new CoatCollector.Entry { Key = key });
+					nameRows.Add(row);
 					continue;
 				}
 
@@ -264,15 +346,12 @@ namespace EditorTool
 				if (component == null)
 				{
 					Debug.LogWarning($"节点 {key} 找不到组件：{coatType.Name}，需要手动挂载。");
-					nameRows.Add(new CoatCollector.Entry { Key = key });
+					nameRows.Add(row);
 					continue;
 				}
 
-				nameRows.Add(new CoatCollector.Entry
-				{
-					Key = key,
-					Target = component,
-				});
+				row.Target = component;
+				nameRows.Add(row);
 			}
 
 			EnsureRootLayers(collector, viewType, nameRows);
@@ -300,6 +379,7 @@ namespace EditorTool
 				SerializedProperty item = entriesProperty.GetArrayElementAtIndex(i);
 				item.FindPropertyRelative("Key").stringValue = entries[i].Key ?? string.Empty;
 				item.FindPropertyRelative("Target").objectReferenceValue = entries[i].Target;
+				item.FindPropertyRelative("CoatTypeName").stringValue = entries[i].CoatTypeName ?? string.Empty;
 			}
 
 			serializedObject.ApplyModifiedProperties();
@@ -307,21 +387,31 @@ namespace EditorTool
 		}
 
 		/// <summary>
-		/// 同名的旧目标留着。新建的行如果还没找到物体，就用这个目标。
+		/// 同名的旧目标留着。新建的行如果还没找到物体，就用这个目标。类型不对的不留。
 		/// </summary>
 		private static void KeepTargets(CoatCollector collector, List<CoatCollector.Entry> rows)
 		{
-			Dictionary<string, UnityEngine.Object> kept = new Dictionary<string, UnityEngine.Object>();
+			Dictionary<string, CoatCollector.Entry> kept = new Dictionary<string, CoatCollector.Entry>();
 			foreach (CoatCollector.Entry entry in collector.Entries)
 			{
-				if (entry == null || string.IsNullOrEmpty(entry.Key) || entry.Target == null) continue;
-				if (!kept.ContainsKey(entry.Key)) kept[entry.Key] = entry.Target;
+				if (entry == null || string.IsNullOrEmpty(entry.Key)) continue;
+				if (!kept.ContainsKey(entry.Key)) kept[entry.Key] = entry;
 			}
 
 			foreach (CoatCollector.Entry row in rows)
 			{
-				if (row.Target != null || string.IsNullOrEmpty(row.Key)) continue;
-				if (kept.TryGetValue(row.Key, out UnityEngine.Object target)) row.Target = target;
+				if (string.IsNullOrEmpty(row.Key)) continue;
+				if (!kept.TryGetValue(row.Key, out CoatCollector.Entry old)) continue;
+
+				if (string.IsNullOrEmpty(row.CoatTypeName) && !string.IsNullOrEmpty(old.CoatTypeName))
+				{
+					row.CoatTypeName = old.CoatTypeName;
+				}
+
+				if (row.Target != null || old.Target == null) continue;
+				Type coatType = ParseCoatType(row.CoatTypeName) ?? FindDefaultCoatType(collector, row.Key);
+				if (coatType == null || !coatType.IsInstanceOfType(old.Target)) continue;
+				row.Target = old.Target;
 			}
 		}
 
@@ -371,7 +461,11 @@ namespace EditorTool
 				string key = "Layer" + layer;
 				if (!keys.Add(key)) continue;
 
-				CoatCollector.Entry row = new CoatCollector.Entry { Key = key };
+				CoatCollector.Entry row = new CoatCollector.Entry
+				{
+					Key = key,
+					CoatTypeName = typeof(CoatLayer).Name,
+				};
 				Transform targetTransform = FindInBounds(collector.transform, key, out int count);
 				if (count > 1)
 				{
@@ -429,40 +523,108 @@ namespace EditorTool
 		}
 
 		/// <summary>
-		/// 拖进来的已经是对应组件就直接用。拖进来的是物体时，从上面取这个字段要的组件。
+		/// 拖进来的已经是对应组件就直接用。拖进来的是物体时，从上面取这个类型的组件。找不到就不写入。
 		/// </summary>
-		private static UnityEngine.Object CoatOf(CoatCollector collector, string key, UnityEngine.Object dropped)
+		private static UnityEngine.Object CoatOf(Type coatType, UnityEngine.Object dropped)
 		{
-			Type coatType = FindCoatType(collector, key);
-			if (coatType == null || coatType.IsInstanceOfType(dropped)) return dropped;
-			if (dropped is not GameObject body) return dropped;
+			if (coatType == null)
+			{
+				Debug.LogWarning("还没有选择组件类型，未写入");
+				return null;
+			}
 
-			Component component = body.GetComponent(coatType);
-			if (component != null) return component;
+			if (coatType.IsInstanceOfType(dropped)) return dropped;
+
+			GameObject body = dropped as GameObject;
+			if (body == null && dropped is Component component) body = component.gameObject;
+			if (body == null)
+			{
+				Debug.LogWarning($"拖进来的不是 {coatType.Name}，也不是物体，未写入");
+				return null;
+			}
+
+			Component coat = body.GetComponent(coatType);
+			if (coat != null) return coat;
 			Debug.LogWarning($"物体 {body.name} 上没有 {coatType.Name}，未写入");
 			return null;
 		}
 
 		/// <summary>
-		/// 这个字段默认要收的平台组件。没有默认类型就保持拖进来的对象。
+		/// 这一行当前应使用的组件类型。先看已存类型，再看字段默认，再看已挂目标。
 		/// </summary>
-		private static Type FindCoatType(CoatCollector collector, string key)
+		private static Type InferCoatType(CoatCollector collector, string key, UnityEngine.Object target)
+		{
+			Type defaultType = FindDefaultCoatType(collector, key);
+			if (defaultType != null) return defaultType;
+			if (target == null) return null;
+
+			for (int i = 0; i < CoatTypeOptions.Length; i++)
+			{
+				if (CoatTypeOptions[i].IsInstanceOfType(target)) return CoatTypeOptions[i];
+			}
+
+			return null;
+		}
+
+		/// <summary>
+		/// 这个名称按 View 字段或层收集器得到的默认组件类型。
+		/// </summary>
+		private static Type FindDefaultCoatType(CoatCollector collector, string key)
 		{
 			Type viewType = ResolveViewType(collector);
 			if (viewType == null) return null;
-			if (viewType == typeof(ViewRoot)) return typeof(CoatLayer);
+			if (viewType == typeof(ViewRoot) || typeof(ViewLayer).IsAssignableFrom(viewType)) return typeof(CoatLayer);
+
 			FieldInfo field = viewType.GetField(key, FieldFlags);
 			if (field == null || !TryGetWidgetType(field.FieldType, out Type widgetType)) return null;
 			return GetDefaultCoatType(widgetType);
 		}
 
+		/// <summary>
+		/// 按字典取默认平台组件。子类沿父类找。
+		/// </summary>
 		private static Type GetDefaultCoatType(Type widgetType)
 		{
-			if (widgetType == typeof(ViewLayer)) return typeof(CoatLayer);
-			if (widgetType == typeof(ViewText)) return typeof(Text);
-			if (widgetType == typeof(ViewButton)) return typeof(Button);
-			if (widgetType == typeof(ViewImage)) return typeof(Image);
+			if (widgetType == null) return null;
+			if (DefaultCoatTypes.TryGetValue(widgetType, out Type coatType)) return coatType;
+
+			foreach (KeyValuePair<Type, Type> pair in DefaultCoatTypes)
+			{
+				if (pair.Key.IsAssignableFrom(widgetType)) return pair.Value;
+			}
+
 			return null;
+		}
+
+		private static Type ParseCoatType(string typeName)
+		{
+			if (string.IsNullOrEmpty(typeName)) return null;
+			for (int i = 0; i < CoatTypeOptions.Length; i++)
+			{
+				Type type = CoatTypeOptions[i];
+				if (type.Name == typeName || type.FullName == typeName) return type;
+			}
+
+			return null;
+		}
+
+		private static int IndexOfCoatType(Type coatType)
+		{
+			if (coatType == null) return -1;
+			for (int i = 0; i < CoatTypeOptions.Length; i++)
+			{
+				if (CoatTypeOptions[i] == coatType) return i;
+			}
+
+			return -1;
+		}
+
+		private static string[] CoatTypeLabels()
+		{
+			string[] labels = new string[CoatTypeOptions.Length + 1];
+			labels[0] = "未选";
+			for (int i = 0; i < CoatTypeOptions.Length; i++) labels[i + 1] = CoatTypeOptions[i].Name;
+			return labels;
 		}
 	}
 }

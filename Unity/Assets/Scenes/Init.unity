@@ -236,7 +236,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e9ded14052b52c4db4f9b0b40e66ddb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  layer: 0
+  Layer: 0
 --- !u!1 &419658454
 GameObject:
   m_ObjectHideFlags: 0
@@ -386,7 +386,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e9ded14052b52c4db4f9b0b40e66ddb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  layer: 0
+  Layer: 0
 --- !u!114 &471208580
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -616,8 +616,10 @@ MonoBehaviour:
   entries:
   - Key: Layer0
     Target: {fileID: 471208579}
+    CoatTypeName: CoatLayer
   - Key: FormLayer
     Target: {fileID: 1883186737}
+    CoatTypeName: CoatLayer
 --- !u!1 &700113008
 GameObject:
   m_ObjectHideFlags: 0
@@ -1623,7 +1625,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e9ded14052b52c4db4f9b0b40e66ddb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  layer: 1
+  Layer: 0
 --- !u!1 &1707502863
 GameObject:
   m_ObjectHideFlags: 0
@@ -2024,7 +2026,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e9ded14052b52c4db4f9b0b40e66ddb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  layer: 0
+  Layer: 0
 --- !u!114 &1883186738
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2041,8 +2043,10 @@ MonoBehaviour:
   entries:
   - Key: FormTopLayer
     Target: {fileID: 1487267748}
+    CoatTypeName: CoatLayer
   - Key: FormNormalLayer
     Target: {fileID: 146963018}
+    CoatTypeName: CoatLayer
 --- !u!1 &2068071286
 GameObject:
   m_ObjectHideFlags: 0

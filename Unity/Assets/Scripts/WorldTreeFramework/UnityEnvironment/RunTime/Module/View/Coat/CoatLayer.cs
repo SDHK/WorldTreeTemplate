@@ -11,14 +11,7 @@ namespace WorldTree
 		/// <summary>
 		/// 层号
 		/// </summary>
-		[Range(0, 7)]
-		[SerializeField]
-		private byte layer;
-
-		/// <summary>
-		/// 层号
-		/// </summary>
-		public byte Layer => layer;
+		public byte Layer;
 
 		/// <summary>
 		/// 自己身上的画布，没有就是 null

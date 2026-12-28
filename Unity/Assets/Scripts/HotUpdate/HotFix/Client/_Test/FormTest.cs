@@ -38,6 +38,9 @@ namespace WorldTree
 
 	}
 
+
+
+
 	[NodeRuleTarget(nameof(FormMain))]
 	public static partial class FormTestRule
 	{
@@ -48,8 +51,10 @@ namespace WorldTree
 		}
 
 		[NodeRule(nameof(LayerChange))]
+		[RuleSwitch(nameof(OnLayerChangeRule), nameof(self.Id), 10L)]
 		private static void OnLayerChangeRule(this FormMain self)
 		{
+
 			self.Log($"界面层级变更！！!{self.Depth}:{self.Layer}:{self.Order}");
 		}
 	}

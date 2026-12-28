@@ -3,14 +3,8 @@ namespace WorldTree
 	/// <summary>
 	/// 视图根打开：没有视图父级，GetDraw 去场景里找收集器并写入 Draw。
 	/// </summary>
-	class DrawRootOpen : ViewDrawOpenRule<ViewRoot>
+	class DrawRootOpen : ViewDrawOpenTag<ViewRoot, DrawCollector>
 	{
-		protected override async TreeTask Execute(ViewRoot self)
-		{
-			await self.TreeTaskCompleted();
-			DrawCollector draw = await ViewDrawGetRule.GetDraw<DrawCollector>(self);
-			if (draw != null) self.Draw = draw;
-		}
 	}
 
 	/// <summary>

@@ -25,6 +25,11 @@ namespace WorldTree
 			/// 平台对象
 			/// </summary>
 			public UnityEngine.Object Target;
+
+			/// <summary>
+			/// 这一项要收的组件类型名。空着时由编辑器按字段或已挂目标补上。
+			/// </summary>
+			public string CoatTypeName;
 		}
 
 		/// <summary>

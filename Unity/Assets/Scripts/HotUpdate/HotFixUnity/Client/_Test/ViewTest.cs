@@ -56,11 +56,31 @@ namespace WorldTree
 
 			Check(windowManager.TryAddView(out FormMain form), "界面已挂上");
 			await windowManager.Open<FormMain>();
-			await windowManager.Open<FormMain>();
 			Check(form.IsOpen, "界面已打开");
 			Check(form.Layer == 0, "界面排序号是 0");
 			Check(!form.Draw.IsNull, "界面已挂上壳");
 			Check(ReferenceEquals(form.ParentLayer, normal), "界面挂在普通层下");
+
+			Check(form.Title, "标题已挂上");
+			ViewText title = form.Title.Value;
+			Check(title.IsOpen, "标题已打开");
+			Check(title.Draw.Value is DrawText, "标题已挂上文本壳");
+			DrawText titleDraw = title.Draw.Value as DrawText;
+			Check(titleDraw != null && titleDraw.Coat != null, "标题壳拿到 Text");
+			Check(title.Text == null, "标题文本初始为空");
+			Check(titleDraw.Coat.text == "MainWindow", "标题 Text 仍是预制体原文");
+			title.Text = "ViewTest";
+			Check(title.Text == "ViewTest", "改文本写进节点");
+			Check(titleDraw.Coat.text == "ViewTest", "改文本写到 Text");
+
+			Check(form.Button, "按钮已挂上");
+			ViewButton button = form.Button.Value;
+			Check(button.IsOpen, "按钮已打开");
+			Check(button.Draw.Value is DrawButton, "按钮已挂上按钮壳");
+			DrawButton buttonDraw = button.Draw.Value as DrawButton;
+			Check(buttonDraw != null && buttonDraw.Coat != null, "按钮壳拿到 Button");
+			Check(button.OnClick != null, "按钮已有点击事件");
+			buttonDraw.Coat.onClick.Invoke();
 
 			self.Log($"视图测试通过！！!");
 		}
