@@ -27,6 +27,7 @@ namespace WorldTree.Analyzer
 
 			new RuleSwitchAttributeDiagnosticConfig(),
 			new NodeRuleAttributeDiagnosticConfig(),
+			new EventRuleAttributeDiagnosticConfig(),
 
 			new CodeNodeDiagnosticConfig(),
 			new RuleDiagnosticConfig(),
@@ -63,6 +64,7 @@ namespace WorldTree.Analyzer
 
 			new RuleSwitchAttributeDiagnosticConfig(),
 			new NodeRuleAttributeDiagnosticConfig(),
+			new EventRuleAttributeDiagnosticConfig(),
 
 			new CodeNodeDiagnosticConfig(),
 			new RuleDiagnosticConfig(),
@@ -86,3 +88,5 @@ namespace WorldTree.Analyzer
 		}
 	}
 }
+
+[You have received this identical output 3 times. Re-reading 'D:/Projects/WorldTreeWorkspace/Project/_Template/Avalonia/Analysis/ProjectAnalyzerSetting.cs:raw' will not change it — use a narrower selector (path:A-B), or proceed with the edit.]

@@ -1,4 +1,3 @@
-using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace WorldTree
@@ -13,11 +12,6 @@ namespace WorldTree
 		/// 当前这趟对应的按钮节点。
 		/// </summary>
 		private NodeRef<ViewButton> view;
-
-		/// <summary>
-		/// 挂在物体 Button 上的点击回调。拆监听时要用同一份。
-		/// </summary>
-		private UnityAction clickAction;
 
 		/// <summary>
 		/// 是否激活显示
@@ -41,8 +35,7 @@ namespace WorldTree
 			Unbind();
 			view = button;
 			if (Coat == null) return;
-			clickAction = OnCoatClick;
-			Coat.onClick.AddListener(clickAction);
+			Coat.onClick.AddListener(OnCoatClick);
 		}
 
 		/// <summary>
@@ -69,9 +62,7 @@ namespace WorldTree
 		/// </summary>
 		private void Unbind()
 		{
-			if (Coat != null && clickAction != null)
-				Coat.onClick.RemoveListener(clickAction);
-			clickAction = null;
+			Coat?.onClick.RemoveListener(OnCoatClick);
 			view = default;
 		}
 	}

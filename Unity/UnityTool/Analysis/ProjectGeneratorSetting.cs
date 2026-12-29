@@ -1,4 +1,4 @@
-﻿/****************************************
+/****************************************
 
 * 作者：闪电黑客
 * 日期：2025/6/13 14:42
@@ -25,6 +25,7 @@ namespace WorldTree.SourceGenerator
 
 			typeof(RuleSupplementGeneratorRun),
 			typeof(RuleMethodGeneratorRun),
+			typeof(EventRuleGeneratorRun),
 			typeof(RuleExtensionMethodGeneratorRun),
 			typeof(TreeCopyGeneratorRun),
 			typeof(TreeDataSerializeGeneratorRun),
@@ -34,6 +35,7 @@ namespace WorldTree.SourceGenerator
 			typeof(INodeProxyGeneratorRun),
 			typeof(RuleSupplementGeneratorRun),
 			typeof(RuleMethodGeneratorRun),
+			typeof(EventRuleGeneratorRun),
 			typeof(TreeCopyGeneratorRun),
 			typeof(TreeDataSerializeGeneratorRun),
 			typeof(TreePackSerializeGeneratorRun),
@@ -46,6 +48,7 @@ namespace WorldTree.SourceGenerator
 			typeof(TreeDataSerializeGeneratorRun),
 			typeof(TreePackSerializeGeneratorRun),
 			typeof(RuleMethodGeneratorRun),
+			typeof(EventRuleGeneratorRun),
 			typeof(ViewFieldOpenGeneratorRun),
 		};
 	}

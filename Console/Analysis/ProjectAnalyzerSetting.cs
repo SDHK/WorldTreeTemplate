@@ -42,6 +42,7 @@ namespace WorldTree.Analyzer
 
 			new RuleSwitchAttributeDiagnosticConfig(),
 			new NodeRuleAttributeDiagnosticConfig(),
+			new EventRuleAttributeDiagnosticConfig(),
 
 			new CodeNodeDiagnosticConfig(),
 			new RuleDiagnosticConfig(),

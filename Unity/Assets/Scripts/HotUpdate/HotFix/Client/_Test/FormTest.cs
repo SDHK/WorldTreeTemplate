@@ -9,6 +9,7 @@
 
 namespace WorldTree
 {
+
 	/// <summary>
 	/// 测试界面
 	/// </summary>
@@ -40,7 +41,6 @@ namespace WorldTree
 
 
 
-
 	[NodeRuleTarget(nameof(FormMain))]
 	public static partial class FormTestRule
 	{
@@ -49,6 +49,19 @@ namespace WorldTree
 		{
 			self.Log($"界面节点添加！！!{self.Depth}:{self.Layer}:{self.Order}");
 		}
+
+
+		/// <summary>
+		/// 按钮点击
+		/// </summary>
+		[EventRule(nameof(self.Button.Value.OnClick))]
+		private static void OnButtonClickRule(this FormMain self)
+		{
+			self.Log("按钮点击！！!");
+		}
+
+
+
 
 		[NodeRule(nameof(LayerChange))]
 		[RuleSwitch(nameof(OnLayerChangeRule), nameof(self.Id), 10L)]

@@ -8,27 +8,17 @@ namespace WorldTree
 	public class DrawLayer : ViewDraw<CoatLayer>
 	{
 		/// <summary>
-		/// 层所在的物体。
-		/// </summary>
-		private GameObject Object => Coat != null ? Coat.gameObject : null;
-
-		/// <summary>
-		/// 物体的变换。
-		/// </summary>
-		public Transform Root => Coat != null ? Coat.transform : null;
-
-		/// <summary>
 		/// 是否激活显示
 		/// </summary>
-		public override bool IsActive => Object != null && Object.activeSelf;
+		public override bool IsActive => Coat != null && Coat.gameObject.activeSelf;
 
 		/// <summary>
 		/// 设置激活显示
 		/// </summary>
 		public override void SetActive(bool value)
 		{
-			if (Object == null) return;
-			Object.SetActive(value);
+			if (Coat == null) return;
+			Coat.gameObject.SetActive(value);
 		}
 	}
 
