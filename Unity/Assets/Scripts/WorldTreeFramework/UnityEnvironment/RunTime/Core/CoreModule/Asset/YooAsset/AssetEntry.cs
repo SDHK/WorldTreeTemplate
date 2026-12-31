@@ -7,6 +7,7 @@
 
 */
 
+using System;
 using UnityEngine;
 using YooAsset;
 using Object = UnityEngine.Object;
@@ -20,6 +21,11 @@ namespace WorldTree
 		, ChildOf<YooAssetManager>
 		, AsRule<Awake>
 	{
+		/// <summary>
+		/// 加载时使用的类型。同一地址只按这一种类型取。
+		/// </summary>
+		public Type AssetType;
+
 		/// <summary>
 		/// YooAsset 句柄
 		/// </summary>
@@ -43,6 +49,7 @@ namespace WorldTree
 				self.Handle?.Release();
 				self.Handle = null;
 				self.Asset = null;
+				self.AssetType = null;
 			}
 		}
 	}

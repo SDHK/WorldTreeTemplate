@@ -48,22 +48,25 @@ namespace WorldTree
 		}
 
 		/// <summary>
-		/// 地址到资源项
+		/// 地址到资源项。同一地址只按第一次加载的类型缓存。
 		/// </summary>
 		private readonly Dictionary<string, AssetEntry> entryDict = new();
 
-		public Object Load(string address)
+		public T Load<T>(string address) where T : Object
 		{
-			AssetEntry entry = GetOrAddEntry(address);
-			if (entry.Asset != null) return entry.Asset;
+			Type assetType = typeof(T);
+			AssetEntry entry = GetOrAddEntry(address, assetType);
+			if (!CheckType(entry, assetType, address)) return null;
+			if (entry.Asset != null) return entry.Asset as T;
 			if (entry.Handle != null)
 				throw new InvalidOperationException($"资源正在异步加载: {address}");
 
 			try
 			{
-				entry.Handle = Package.LoadAssetSync<Object>(address);
-				entry.Asset = entry.Handle.GetAssetObject<Object>();
-				return entry.Asset;
+				entry.Handle = Package.LoadAssetSync<T>(address);
+				T asset = entry.Handle.GetAssetObject<T>();
+				entry.Asset = asset;
+				return asset;
 			}
 			catch
 			{
@@ -72,18 +75,21 @@ namespace WorldTree
 			}
 		}
 
-		public async TreeTask<Object> LoadAsync(string address)
+		public async TreeTask<T> LoadAsync<T>(string address) where T : Object
 		{
+			Type assetType = typeof(T);
 			await this.TreeTaskCompleted();
-			AssetEntry entry = GetOrAddEntry(address);
-			if (entry.Asset != null) return entry.Asset;
+			AssetEntry entry = GetOrAddEntry(address, assetType);
+			if (!CheckType(entry, assetType, address)) return null;
+			if (entry.Asset != null) return entry.Asset as T;
 
-			entry.Handle ??= Package.LoadAssetAsync<Object>(address);
+			entry.Handle ??= Package.LoadAssetAsync<T>(address);
 			try
 			{
 				await this.GetAwaiter(entry.Handle.Task);
-				entry.Asset = entry.Handle.GetAssetObject<Object>();
-				return entry.Asset;
+				T asset = entry.Handle.GetAssetObject<T>();
+				entry.Asset = asset;
+				return asset;
 			}
 			catch
 			{
@@ -114,13 +120,25 @@ namespace WorldTree
 		/// <summary>
 		/// 获取或创建资源项
 		/// </summary>
-		private AssetEntry GetOrAddEntry(string address)
+		private AssetEntry GetOrAddEntry(string address, Type assetType)
 		{
 			if (entryDict.TryGetValue(address, out AssetEntry entry)) return entry;
 
 			entry = this.AddChild(out AssetEntry _);
+			entry.AssetType = assetType;
 			entryDict.Add(address, entry);
 			return entry;
+		}
+
+		/// <summary>
+		/// 类型对不上就报错。同一地址只认第一次加载的类型。
+		/// </summary>
+		private bool CheckType(AssetEntry entry, Type assetType, string address)
+		{
+			if (entry.AssetType == assetType) return true;
+
+			this.LogError($"资源类型不匹配: {address} 已按 {entry.AssetType?.Name} 加载，不能再按 {assetType.Name} 取");
+			return false;
 		}
 
 		/// <summary>

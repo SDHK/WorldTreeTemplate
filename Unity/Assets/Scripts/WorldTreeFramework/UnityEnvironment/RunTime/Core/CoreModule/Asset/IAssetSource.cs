@@ -20,14 +20,14 @@ namespace WorldTree
 		public bool Exists(string address);
 
 		/// <summary>
-		/// 同步加载
+		/// 按类型同步加载。精灵必须按 Sprite 取，按 Object 取到的是贴图。
 		/// </summary>
-		public UnityEngine.Object Load(string address);
+		public T Load<T>(string address) where T : UnityEngine.Object;
 
 		/// <summary>
-		/// 异步加载
+		/// 按类型异步加载。精灵必须按 Sprite 取，按 Object 取到的是贴图。
 		/// </summary>
-		public TreeTask<UnityEngine.Object> LoadAsync(string address);
+		public TreeTask<T> LoadAsync<T>(string address) where T : UnityEngine.Object;
 
 		/// <summary>
 		/// 释放一个地址的句柄

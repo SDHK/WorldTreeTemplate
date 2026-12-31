@@ -91,7 +91,7 @@ namespace WorldTree
 		public static T LoadAsset<T>(this AssetManager self, string pack, string key) where T : Object
 		{
 			IAssetSource source = ResolveSource(self, pack, key);
-			return source.Load(key) as T;
+			return source.Load<T>(key);
 		}
 
 		/// <summary>
@@ -100,7 +100,7 @@ namespace WorldTree
 		public static T LoadAsset<T>(this AssetManager self, AssetAddress address) where T : Object
 		{
 			IAssetSource source = ResolveSource(self, address.Pack, address.Key);
-			return source.Load(address.Key) as T;
+			return source.Load<T>(address.Key);
 		}
 
 		/// <summary>
@@ -117,8 +117,7 @@ namespace WorldTree
 		public static async TreeTask<T> LoadAssetAsync<T>(this AssetManager self, string pack, string key) where T : Object
 		{
 			IAssetSource source = ResolveSource(self, pack, key);
-			Object asset = await source.LoadAsync(key);
-			return asset as T;
+			return await source.LoadAsync<T>(key);
 		}
 
 		/// <summary>
@@ -127,8 +126,7 @@ namespace WorldTree
 		public static async TreeTask<T> LoadAssetAsync<T>(this AssetManager self, AssetAddress address) where T : Object
 		{
 			IAssetSource source = ResolveSource(self, address.Pack, address.Key);
-			Object asset = await source.LoadAsync(address.Key);
-			return asset as T;
+			return await source.LoadAsync<T>(address.Key);
 		}
 
 		/// <summary>

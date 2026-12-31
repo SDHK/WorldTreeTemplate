@@ -82,6 +82,13 @@ namespace WorldTree
 			Check(button.OnClick != null, "按钮已有点击事件");
 			buttonDraw.Coat.onClick.Invoke();
 
+			Check(form.Image, "图片已挂上");
+			ViewImage image = form.Image.Value;
+			Check(image.IsOpen, "图片已打开");
+			Check(image.Draw.Value is DrawImage, "图片已挂上图片壳");
+			DrawImage imageDraw = image.Draw.Value as DrawImage;
+			Check(imageDraw != null && imageDraw.Coat != null, "图片壳拿到 Image");
+
 			self.Log($"视图测试通过！！!");
 		}
 
